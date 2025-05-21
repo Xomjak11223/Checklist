@@ -8,8 +8,19 @@
     tools:context=".MainActivity"
     android:orientation="vertical">
 
-    <include layout="@layout/check_card"></include>
-    <include layout="@layout/check_card"></include>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="1500px">
+
+        <LinearLayout
+            android:id="@+id/listElements"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include layout="@layout/check_card"></include>
+        </LinearLayout>
+    </ScrollView>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
