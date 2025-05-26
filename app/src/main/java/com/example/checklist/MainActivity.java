@@ -2,13 +2,10 @@ package com.example.checklist;
 
 import android.content.ContentValues;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
-import android.text.Layout;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -17,8 +14,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.checklist.Database.ChecklistKeyEntries;
-import com.example.checklist.Database.ChecklistQuery;
+import com.example.checklist.Database.MainDB;
+import com.example.checklist.Database.TableCustomers;
+
+import java.util.Random;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -47,49 +46,32 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void insertValuesToDB(){
-        //Database initialization
-        ChecklistQuery database = new ChecklistQuery(this);
-
-        //Database actions
-        SQLiteDatabase writableDatabase = database.getWritableDatabase();
-
         //Creates input values
         ContentValues values = new ContentValues();
-        values.put(ChecklistKeyEntries.COLUMN_TITLE, "Einkauf");
-        values.put(ChecklistKeyEntries.COLUMN_DESCRIPTION, "Milch, Eier, Joguhrt und Brot einkaufen");
+        values.put(TableCustomers.COLUMN_FORENAME, "Louis");
+        values.put(TableCustomers.COLUMN_SURNAME, "Baldewein");
+        values.put(TableCustomers.COLUMN_AGE, new Random().nextInt(30));
 
         //Actual db-query
-        writableDatabase.insert(ChecklistKeyEntries.TABLE_NAME, null, values);
+        MainDB.insertInto(TableCustomers.TABLE_NAME, this, values);
     }
 
     public void insertDBContentToChecklist(){
-        ChecklistQuery database = new ChecklistQuery(this);
-        SQLiteDatabase readableDatabase = database.getReadableDatabase();
         ViewGroup checklistContainer = (ViewGroup) findViewById(R.id.listElements);
         LayoutInflater inflater = getLayoutInflater();
 
-        String[] returnColumns = {
-                ChecklistKeyEntries.COLUMN_TITLE,
-                ChecklistKeyEntries.COLUMN_DESCRIPTION,
-        };
-
-        Cursor cursor = readableDatabase.query(
-                ChecklistKeyEntries.TABLE_NAME,
-                returnColumns,
-                null,
-                null,
-                null,
-                null,
-                null
-        );
+        Cursor cursor = MainDB.selectAll(TableCustomers.TABLE_NAME, this);
 
         while(cursor.moveToNext()){
             View newListElemente = inflater.inflate(R.layout.check_card, null, false);
-            String title = cursor.getString(cursor.getColumnIndexOrThrow(ChecklistKeyEntries.COLUMN_TITLE));
-            String description = cursor.getString(cursor.getColumnIndexOrThrow(ChecklistKeyEntries.COLUMN_DESCRIPTION));
+            String title = cursor.getString(cursor.getColumnIndexOrThrow(TableCustomers.COLUMN_FORENAME));
+            String description = cursor.getString(cursor.getColumnIndexOrThrow(TableCustomers.COLUMN_SURNAME));
+            int age = cursor.getInt(cursor.getColumnIndexOrThrow(TableCustomers.COLUMN_AGE));
 
             ((TextView) newListElemente.findViewById(R.id.Title)).setText(title);
             ((TextView) newListElemente.findViewById(R.id.Description)).setText(description);
+            System.out.println(age);
+
             checklistContainer.addView(newListElemente);
         }
 
