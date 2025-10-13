@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Pair;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TableNotes {
@@ -27,16 +28,17 @@ public class TableNotes {
 
         values.put(DBOpenHelper.COLUMN_NOTE_TITLE, noteTitle);
         values.put(DBOpenHelper.COLUMN_NOTE_DESCRIPTION, noteDescription);
+        values.put(DBOpenHelper.COLUMN_FOLDER_ID, folderID);
 
         return db.insert(DBOpenHelper.TABLE_NOTES_NAME, null, values);
     }
 
     public Note[] getAllNotesInFolder(int folderID){
-        List<Note> notes = List.of();
+        ArrayList<Note> notes = new ArrayList<>();
         SQLiteDatabase db = database.getReadableDatabase();
         Cursor cursor = db.query(
                 DBOpenHelper.TABLE_NOTES_NAME,
-                new String[]{ DBOpenHelper.COLUMN_NOTE_TITLE, DBOpenHelper.COLUMN_NOTE_DESCRIPTION, DBOpenHelper.COLUMN_NOTE_ID },
+                null,
                 (DBOpenHelper.COLUMN_FOLDER_ID + " = ?"),
                 new String[]{ Integer.toString(folderID) },
                 null,
@@ -58,7 +60,7 @@ public class TableNotes {
     }
 
     public Pair<Integer, String>[] getAllFolders(){
-        List<Pair<Integer, String>> folders = List.of();
+        ArrayList<Pair<Integer, String>> folders = new ArrayList<>();
         SQLiteDatabase db = database.getReadableDatabase();
         Cursor cursor = db.query(
                 DBOpenHelper.TABLE_FOLDERS_NAME,

@@ -21,17 +21,17 @@ public class DBOpenHelper extends SQLiteOpenHelper {
 
     public static final String CREATE_TABLE_FOLDERS_QUERY =
             "CREATE TABLE " + TABLE_FOLDERS_NAME + " (" +
-                    COLUMN_FOLDER_ID + "INTEGER PRIMARY KEY AUTOINCREMENT," +
-                    COLUMN_FOLDER_TITLE + "TEXT)";
+                    COLUMN_FOLDER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
+                    COLUMN_FOLDER_TITLE + "  TEXT);";
 
 
     public static final String CREATE_TABLE_NOTES_QUERY =
-            "CREATE TABLE " + TABLE_NOTES_NAME + " (" +
-                    COLUMN_NOTE_ID + "INTEGER PRIMARY KEY AUTOINCREMENT," +
-                    COLUMN_FOLDER_ID + "INTEGER," +
-                    COLUMN_NOTE_TITLE + "TEXT," +
-                    COLUMN_NOTE_DESCRIPTION + "TEXT," +
-                    "FOREIGN KEY (" + COLUMN_FOLDER_ID + ") REFERENCES " + TABLE_FOLDERS_NAME + "(" + COLUMN_FOLDER_ID +  ")";
+            "CREATE TABLE " + TABLE_NOTES_NAME + "(" +
+                    COLUMN_NOTE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
+                    COLUMN_FOLDER_ID + " INTEGER," +
+                    COLUMN_NOTE_TITLE + " TEXT," +
+                    COLUMN_NOTE_DESCRIPTION + " TEXT," +
+                    "FOREIGN KEY (" + COLUMN_FOLDER_ID + ") REFERENCES " + TABLE_FOLDERS_NAME + "(" + COLUMN_FOLDER_ID +  "));";
 
 
 
@@ -39,7 +39,7 @@ public class DBOpenHelper extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "Notes.db";
 
     public DBOpenHelper(Context context){ super(context, DATABASE_NAME, null, DATABASE_VERSION); }
-    public void onCreate(SQLiteDatabase db){ db.execSQL(CREATE_TABLE_FOLDERS_QUERY + CREATE_TABLE_NOTES_QUERY); }
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion){ /*No implementation*/ }
     public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion){ /*No implementation*/ }
+    public void onCreate(SQLiteDatabase db){ db.execSQL(CREATE_TABLE_FOLDERS_QUERY); db.execSQL(CREATE_TABLE_NOTES_QUERY); }
 }

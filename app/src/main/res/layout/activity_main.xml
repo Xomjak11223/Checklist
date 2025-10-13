@@ -36,7 +36,8 @@
             app:layout_constraintStart_toStartOf="parent"
             android:src="@drawable/arrow_back"
             android:adjustViewBounds="true"
-            android:scaleType="fitCenter" />
+            android:scaleType="fitCenter"
+            android:visibility="gone"/>
 
         <ImageView
             android:id="@+id/logo"
