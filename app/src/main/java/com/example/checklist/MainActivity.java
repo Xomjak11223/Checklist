@@ -2,6 +2,7 @@ package com.example.checklist;
 
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.Pair;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -34,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
 
     View.OnTouchListener dragToDelete = new View.OnTouchListener(){
         float offsetX = 0f;
+        float newX = 0f;
 
         @Override
         public boolean onTouch(View view, MotionEvent motionEvent) {
@@ -43,9 +45,14 @@ public class MainActivity extends AppCompatActivity {
                     offsetX = view.getX() - motionEvent.getRawX();
                     break;
                 case MotionEvent.ACTION_MOVE:
-                    float newX = motionEvent.getRawX() + offsetX;
-
+                    newX = motionEvent.getRawX() + offsetX;
                     view.animate().x(newX).setDuration(0).start();
+                    break;
+                case MotionEvent.ACTION_UP:
+                    if(newX <= 0.5) view.animate().x(0);
+                    else view.animate().x(0);
+                    Log.i("Information", "Finger wurde angehoben");
+                    break;
             }
 
             return true;
