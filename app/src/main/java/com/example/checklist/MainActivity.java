@@ -48,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
                     view.animate().x(newX).setDuration(0).start();
             }
 
-            return true;
+            return false;
         }
     };
 
@@ -105,6 +105,7 @@ public class MainActivity extends AppCompatActivity {
             folderTitle.setText("Notizen");
             backButton.setVisibility(View.GONE);
             addButton.setOnClickListener(displayFolderModal);
+            addButton.setText("New Folder");
             globalFolderID = -1;
         }
     };
@@ -120,6 +121,12 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        database = new TableNotes(MainActivity.this);
+
+        //Initialisiert den geheimen Ordner, wenn er noch nicht erstellt wurde
+        Pair<Integer, String>[] folders = database.getAllFolders();
+        if(folders.length == 0) database.newFolder("Hidden Folder");
+
         //Initialiert alle View componenten, welche dynamisch angepasst werden mussen
         inflater = getLayoutInflater();
         activityList = MainActivity.this.findViewById(R.id.listElements);
@@ -127,8 +134,7 @@ public class MainActivity extends AppCompatActivity {
         backButton = MainActivity.this.findViewById(R.id.backButton);
         folderTitle = MainActivity.this.findViewById(R.id.activityTitle);
 
-        //Initialisiert die Datenbank und stellt alle Ordner aus
-        database = new TableNotes(MainActivity.this);
+        //Erstellt alle Ordner aus der Datenbank
         addButton.setOnClickListener(displayFolderModal);
         backButton.setOnClickListener(backButtonOnClick);
         drawAllFolders();
@@ -150,6 +156,7 @@ public class MainActivity extends AppCompatActivity {
                 globalFolderID = folderID;
 
                 addButton.setOnClickListener(displayNoteModal);
+                addButton.setText("New Note");
             }
         });
 
@@ -160,7 +167,31 @@ public class MainActivity extends AppCompatActivity {
 
     public void drawAllFolders(){
         Pair<Integer, String>[] folders = database.getAllFolders();
-        for (Pair<Integer, String> folder : folders) appendFolder(folder.second, folder.first);
+
+        for(int i = 0; i < folders.length; i++) {
+            Pair<Integer, String> folder = folders[i];
+            if (i == 0) {
+                this.findViewById(R.id.hiddenFolder).setOnLongClickListener(new View.OnLongClickListener() {
+                    @Override
+                    public boolean onLongClick(View view) {
+                        backButton.setVisibility(View.VISIBLE);
+
+                        folderTitle.setText(folder.second);
+                        folderTitle.setVisibility(View.VISIBLE);
+
+                        activityList.removeAllViews();
+                        drawAllNotesFromFolder(folder.first);
+                        globalFolderID = folder.first;
+
+                        addButton.setOnClickListener(displayNoteModal);
+                        return true;
+                    }
+                });
+                continue;
+            }
+
+            appendFolder(folder.second, folder.first);
+        }
     }
 
     public void appendNote(String noteTitle, String noteDescription){

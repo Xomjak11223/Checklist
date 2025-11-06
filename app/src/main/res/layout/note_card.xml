@@ -2,17 +2,18 @@
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="200px"
+    android:layout_height="@dimen/cardHight"
     android:orientation="horizontal"
     android:background="@drawable/simple_border"
-    android:layout_margin="12dp"
+    android:layout_margin="@dimen/cardMargin"
     android:gravity="center_vertical">
 
     <CheckBox
         android:id="@+id/Checkbox"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:textSize="34dp"
+        android:paddingLeft="@dimen/paddingLeftOfCard"
+        android:autoSizeTextType="uniform"
         android:text="Title"
         />
 </LinearLayout>

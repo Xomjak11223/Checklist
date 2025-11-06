@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="cardHight">200px</dimen>
+    <dimen name="cardMargin">12dp</dimen>
+    <dimen name="paddingLeftOfCard">12dp</dimen>
+</resources>
