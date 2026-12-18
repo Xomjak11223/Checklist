@@ -7,7 +7,6 @@ import android.database.sqlite.SQLiteDatabase;
 import android.util.Pair;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class TableNotes {
     public static DBOpenHelper database = null;
@@ -26,8 +25,7 @@ public class TableNotes {
         SQLiteDatabase db = database.getWritableDatabase();
         ContentValues values = new ContentValues();
 
-        values.put(DBOpenHelper.COLUMN_NOTE_TITLE, noteTitle);
-        values.put(DBOpenHelper.COLUMN_NOTE_DESCRIPTION, noteDescription);
+        values.put(DBOpenHelper.COLUMN_NOTE_TEXT, noteTitle);
         values.put(DBOpenHelper.COLUMN_FOLDER_ID, folderID);
 
         return db.insert(DBOpenHelper.TABLE_NOTES_NAME, null, values);
@@ -49,8 +47,7 @@ public class TableNotes {
         while(cursor.moveToNext()){
             Note note = new Note(
                     cursor.getInt(cursor.getColumnIndexOrThrow(DBOpenHelper.COLUMN_NOTE_ID)),
-                    cursor.getString(cursor.getColumnIndexOrThrow(DBOpenHelper.COLUMN_NOTE_TITLE)),
-                    cursor.getString(cursor.getColumnIndexOrThrow(DBOpenHelper.COLUMN_NOTE_DESCRIPTION))
+                    cursor.getString(cursor.getColumnIndexOrThrow(DBOpenHelper.COLUMN_NOTE_TEXT))
             );
 
             notes.add(note);
@@ -83,5 +80,20 @@ public class TableNotes {
     public int deleteNote(int noteID){
         SQLiteDatabase db = database.getWritableDatabase();
         return db.delete(DBOpenHelper.TABLE_NOTES_NAME, (DBOpenHelper.COLUMN_NOTE_ID + " = ?"), new String[]{ Integer.toString(noteID) });
+    }
+
+    public int updateFolderName(int folderID, String newFolderName){
+        SQLiteDatabase db = database.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put(DBOpenHelper.COLUMN_FOLDER_TITLE, newFolderName);
+        String where = DBOpenHelper.COLUMN_FOLDER_ID + " = " + folderID;
+
+        return db.update(
+                DBOpenHelper.TABLE_FOLDERS_NAME,
+                values,
+                where,
+                null
+        );
     }
 }

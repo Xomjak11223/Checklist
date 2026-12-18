@@ -3,5 +3,7 @@
     <style name="Base.Theme.Checklist" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <color name="folderBackground">#101010</color>
+        <color name="folderText">#AAAAAA</color>
     </style>
 </resources>

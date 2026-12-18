@@ -9,11 +9,5 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="50px"
-        android:hint="Note title"/>
-    <EditText
-        android:id="@+id/noteDesciption"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="50px"
-        android:hint="Note Description"/>
+        android:hint="Note Text"/>
 </LinearLayout>

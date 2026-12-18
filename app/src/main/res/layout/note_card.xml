@@ -15,5 +15,7 @@
         android:paddingLeft="@dimen/paddingLeftOfCard"
         android:autoSizeTextType="uniform"
         android:text="Title"
+        android:textColor="@color/folderText"
+        android:background="@color/folderBackground"
         />
 </LinearLayout>

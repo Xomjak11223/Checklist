@@ -13,8 +13,7 @@ public class DBOpenHelper extends SQLiteOpenHelper {
 
 
     public static final String COLUMN_NOTE_ID = "NoteID";
-    public static final String COLUMN_NOTE_DESCRIPTION = "Description";
-    public static final String COLUMN_NOTE_TITLE = "NoteTitle";
+    public static final String COLUMN_NOTE_TEXT = "Description";
 
     public static final String DELETE_TABLE_FOLDERS_QUERY = "DROP TABLE IF EXISTS " + TABLE_FOLDERS_NAME + ";";
     public static final String DELETE_TABLE_NOTES_QUERY = "DROP TABLE IF EXISTS " + TABLE_NOTES_NAME + ";";
@@ -29,8 +28,7 @@ public class DBOpenHelper extends SQLiteOpenHelper {
             "CREATE TABLE " + TABLE_NOTES_NAME + "(" +
                     COLUMN_NOTE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
                     COLUMN_FOLDER_ID + " INTEGER," +
-                    COLUMN_NOTE_TITLE + " TEXT," +
-                    COLUMN_NOTE_DESCRIPTION + " TEXT," +
+                    COLUMN_NOTE_TEXT + " TEXT," +
                     "FOREIGN KEY (" + COLUMN_FOLDER_ID + ") REFERENCES " + TABLE_FOLDERS_NAME + "(" + COLUMN_FOLDER_ID +  "));";
 
 

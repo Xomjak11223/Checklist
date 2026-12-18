@@ -32,6 +32,36 @@ public class MainActivity extends AppCompatActivity {
     TextView folderTitle;
     int globalFolderID = -1;
 
+    //Änder des Ordnernamens, wenn der Ordnername lange gedrückt wird
+    View.OnLongClickListener changeFolderTitle = new View.OnLongClickListener(){
+        @Override
+        public boolean onLongClick(View view){
+            if(globalFolderID == -1) throw new IllegalStateException("Folder name cant be changed in root directory");
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+            LinearLayout modal = (LinearLayout) inflater.inflate(R.layout.input_folder_modal, null);
+            ((EditText) modal.findViewById(R.id.userInput)).setText(folderTitle.getText());
+
+            builder.setView(modal);
+            builder.setMessage("Ordnername bearbeiten")
+                    .setPositiveButton("Confirm", new DialogInterface.OnClickListener(){
+                        public void onClick(DialogInterface dialog, int id){
+                            //TODO Fehlermeldung ausgeben, wenn confirm geklickt wurde, aber kein Text eingegeben wurde
+                            String folderName = ((EditText) modal.findViewById(R.id.userInput)).getEditableText().toString();
+
+                            if(folderName.equals(folderTitle.getText())) return; //TODO wenn der Ordnername sich nicht geandert hat, toast mit warnung ausgeben
+                            if(database.updateFolderName(globalFolderID, folderName) == 0) return; //TODO wenn der Ordnername nicht aktualisiert werden konnte, toast mit fehlerwarnung ausgeben
+
+                            folderTitle.setText(folderName);
+                        }
+                    })
+                    .setNegativeButton("Abort", null);
+            builder.show();
+            return true;
+        }
+    };
+
+    //Drag to delete Eigenschaft
     View.OnTouchListener dragToDelete = new View.OnTouchListener(){
         float offsetX = 0f;
 
@@ -52,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+    //Modal beim erstellen eines neuen Ordners
     View.OnClickListener displayFolderModal = new View.OnClickListener(){
         @Override
         public void onClick(View view){
@@ -71,6 +102,7 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+    //Modal beim erstellen einer neuen Notiz in einem Ordner
     View.OnClickListener displayNoteModal = new View.OnClickListener(){
         @Override
         public void onClick(View view){
@@ -95,6 +127,7 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+    //Onclick Listener für den Knopf, der einem aus einem Ordner Leitet
     View.OnClickListener backButtonOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View view) {
@@ -106,6 +139,7 @@ public class MainActivity extends AppCompatActivity {
             backButton.setVisibility(View.GONE);
             addButton.setOnClickListener(displayFolderModal);
             addButton.setText("New Folder");
+            folderTitle.setOnLongClickListener(null);
             globalFolderID = -1;
         }
     };
@@ -127,28 +161,31 @@ public class MainActivity extends AppCompatActivity {
         Pair<Integer, String>[] folders = database.getAllFolders();
         if(folders.length == 0) database.newFolder("Hidden Folder");
 
-        //Initialiert alle View componenten, welche dynamisch angepasst werden mussen
+        //Initialiert alle View componenten, welche dynamisch angepasst werden müssen
         inflater = getLayoutInflater();
         activityList = MainActivity.this.findViewById(R.id.listElements);
-        addButton = MainActivity.this.findViewById(R.id.add);
-        backButton = MainActivity.this.findViewById(R.id.backButton);
         folderTitle = MainActivity.this.findViewById(R.id.activityTitle);
 
-        //Erstellt alle Ordner aus der Datenbank
+        addButton = MainActivity.this.findViewById(R.id.add);
         addButton.setOnClickListener(displayFolderModal);
+        backButton = MainActivity.this.findViewById(R.id.backButton);
         backButton.setOnClickListener(backButtonOnClick);
+
         drawAllFolders();
     }
 
     public void appendFolder(String folderName, int folderID){
         LinearLayout folderRoot = (LinearLayout) inflater.inflate(R.layout.folder_card, null);
         ((TextView) folderRoot.findViewById(R.id.folderText)).setText(folderName);
+
+        //OnClick funktion beim betreten eines Ordners
         folderRoot.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 backButton.setVisibility(View.VISIBLE);
 
                 folderTitle.setText(folderName);
+                folderTitle.setOnLongClickListener(changeFolderTitle);
                 folderTitle.setVisibility(View.VISIBLE);
 
                 activityList.removeAllViews();
@@ -172,11 +209,13 @@ public class MainActivity extends AppCompatActivity {
             Pair<Integer, String> folder = folders[i];
             if (i == 0) {
                 this.findViewById(R.id.hiddenFolder).setOnLongClickListener(new View.OnLongClickListener() {
+                    //OnClick funktion beim betreten des geheimen Ordners
                     @Override
                     public boolean onLongClick(View view) {
                         backButton.setVisibility(View.VISIBLE);
 
                         folderTitle.setText(folder.second);
+                        folderTitle.setOnLongClickListener(changeFolderTitle);
                         folderTitle.setVisibility(View.VISIBLE);
 
                         activityList.removeAllViews();
@@ -184,6 +223,7 @@ public class MainActivity extends AppCompatActivity {
                         globalFolderID = folder.first;
 
                         addButton.setOnClickListener(displayNoteModal);
+                        addButton.setText("New Note");
                         return true;
                     }
                 });
@@ -200,6 +240,7 @@ public class MainActivity extends AppCompatActivity {
         noteRoot.setOnTouchListener(dragToDelete);
 
         noteRoot.setOnClickListener(new View.OnClickListener() {
+            //OnClick Funktion beim Klicken auf eine Notiz
             @Override
             public void onClick(View view) {
                 //TODO consoleLog durch Toast ersetzen
@@ -212,6 +253,6 @@ public class MainActivity extends AppCompatActivity {
 
     public void drawAllNotesFromFolder(int folderID){
         Note[] notes = database.getAllNotesInFolder(folderID);
-        for(Note note : notes) appendNote(note.title, note.description);
+        for(Note note : notes) appendNote(note.text, note.description);
     }
 }

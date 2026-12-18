@@ -3,6 +3,9 @@
     <style name="Base.Theme.Checklist" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+        <color name="folderBackground">#FFFFFF</color>
+        <color name="folderText">#000000</color>
     </style>
 
     <style name="Theme.Checklist" parent="Base.Theme.Checklist" />
