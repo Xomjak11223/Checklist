@@ -33,13 +33,16 @@ public class DBOpenHelper extends SQLiteOpenHelper {
                     COLUMN_NOTE_DESCRIPTION + " TEXT," +
                     "FOREIGN KEY (" + COLUMN_FOLDER_ID + ") REFERENCES " + TABLE_FOLDERS_NAME + "(" + COLUMN_FOLDER_ID +  "));";
 
-
-
     public static final int DATABASE_VERSION = 1;
     public static final String DATABASE_NAME = "Notes.db";
 
     public DBOpenHelper(Context context){ super(context, DATABASE_NAME, null, DATABASE_VERSION); }
+
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion){ /*No implementation*/ }
     public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion){ /*No implementation*/ }
     public void onCreate(SQLiteDatabase db){ db.execSQL(CREATE_TABLE_FOLDERS_QUERY); db.execSQL(CREATE_TABLE_NOTES_QUERY); }
+
+    public String deleteFolderById(int id){ return "DELETE FROM " + TABLE_FOLDERS_NAME + " WHERE " + COLUMN_FOLDER_ID + " = " + id + ";"; }
+    public String deleteNoteById(int id){ return "DELETE FROM " + TABLE_NOTES_NAME + " WHERE " + COLUMN_NOTE_ID + " = " + id + ";"; }
+    public String deleteNoteByFolderId(int folderID){ return "DELETE FROM " + TABLE_NOTES_NAME + " WHERE " + COLUMN_FOLDER_ID + " = " + folderID + ";"; }
 }

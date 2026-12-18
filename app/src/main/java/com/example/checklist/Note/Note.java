@@ -1,4 +1,4 @@
-package com.example.checklist.Database;
+package com.example.checklist.Note;
 
 public class Note {
     public int id;

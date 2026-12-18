@@ -6,14 +6,22 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Pair;
 
+import com.example.checklist.Folder.Folder;
+import com.example.checklist.Note.Note;
+
 import java.util.ArrayList;
-import java.util.List;
 
 public class TableNotes {
     public static DBOpenHelper database = null;
-    public TableNotes(Context context){ database = new DBOpenHelper(context); }
+    public TableNotes(Context context){
+        if(database != null) throw new IllegalStateException("The Database has already been initialized but was tried to be initialized again");
+        database = new DBOpenHelper(context);
+    }
 
-    public int newFolder(String folderName){
+    private static void databaseAvailable(){ if(database == null) throw new IllegalStateException("A database call has been tried but the database is not initialized"); }
+
+    public static int newFolder(String folderName){
+        databaseAvailable();
         SQLiteDatabase db = database.getWritableDatabase();
         ContentValues values = new ContentValues();
 
@@ -21,8 +29,9 @@ public class TableNotes {
         return (int) db.insert(DBOpenHelper.TABLE_FOLDERS_NAME, null, values);
     }
 
-    public long newNote(String noteTitle, String noteDescription, int folderID){
+    public static long newNote(String noteTitle, String noteDescription, int folderID){
         //TODO prüfe, ob entsprechender Ordner existiert
+        databaseAvailable();
         SQLiteDatabase db = database.getWritableDatabase();
         ContentValues values = new ContentValues();
 
@@ -33,7 +42,8 @@ public class TableNotes {
         return db.insert(DBOpenHelper.TABLE_NOTES_NAME, null, values);
     }
 
-    public Note[] getAllNotesInFolder(int folderID){
+    public static Note[] getAllNotesInFolder(int folderID){
+        databaseAvailable();
         ArrayList<Note> notes = new ArrayList<>();
         SQLiteDatabase db = database.getReadableDatabase();
         Cursor cursor = db.query(
@@ -59,8 +69,9 @@ public class TableNotes {
         return notes.toArray(new Note[notes.size()]);
     }
 
-    public Pair<Integer, String>[] getAllFolders(){
-        ArrayList<Pair<Integer, String>> folders = new ArrayList<>();
+    public static Folder[] getAllFolders(){
+        databaseAvailable();
+        ArrayList<Folder> folders = new ArrayList<>();
         SQLiteDatabase db = database.getReadableDatabase();
         Cursor cursor = db.query(
                 DBOpenHelper.TABLE_FOLDERS_NAME,
@@ -73,15 +84,25 @@ public class TableNotes {
         );
 
         while(cursor.moveToNext()){
-            Pair<Integer, String> pair = new Pair<>(cursor.getInt(cursor.getColumnIndexOrThrow(DBOpenHelper.COLUMN_FOLDER_ID)), cursor.getString(cursor.getColumnIndexOrThrow(DBOpenHelper.COLUMN_FOLDER_TITLE)));
-            folders.add(pair);
+            folders.add(new Folder(
+                    cursor.getInt(cursor.getColumnIndexOrThrow(DBOpenHelper.COLUMN_FOLDER_ID)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(DBOpenHelper.COLUMN_FOLDER_TITLE))
+            ));
         }
 
-        return folders.toArray(new Pair[folders.size()]);
+        return folders.toArray(new Folder[0]);
     }
 
-    public int deleteNote(int noteID){
+    public static int deleteNote(int noteID){
+        databaseAvailable();
         SQLiteDatabase db = database.getWritableDatabase();
         return db.delete(DBOpenHelper.TABLE_NOTES_NAME, (DBOpenHelper.COLUMN_NOTE_ID + " = ?"), new String[]{ Integer.toString(noteID) });
+    }
+
+    public static int deleteFolder(int folderID){
+        databaseAvailable();
+        SQLiteDatabase db = database.getWritableDatabase();
+        int notes = db.delete(DBOpenHelper.TABLE_NOTES_NAME, (DBOpenHelper.COLUMN_FOLDER_ID + " = ?"), new String[]{ Integer.toString(folderID) });
+        return notes + (db.delete(DBOpenHelper.TABLE_FOLDERS_NAME, (DBOpenHelper.COLUMN_FOLDER_ID + " = ?"), new String[]{ Integer.toString(folderID) }));
     }
 }

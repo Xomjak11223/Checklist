@@ -37,31 +37,9 @@
             android:src="@drawable/arrow_back"
             android:adjustViewBounds="true"
             android:scaleType="fitCenter"
-            android:visibility="gone"/>
-
-        <ImageView
-            android:id="@+id/logo"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:adjustViewBounds="true"
-            android:scaleType="fitCenter"
-
-            android:src="@mipmap/ic_launcher"/>
+            android:visibility="gone"
+            android:contentDescription="Back"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="1500px">
-
-        <LinearLayout
-            android:id="@+id/listElements"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"/>
-    </ScrollView>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -79,5 +57,16 @@
 
             android:text="New Folder" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="1200px">
+
+        <LinearLayout
+            android:id="@+id/listElements"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"/>
+    </ScrollView>
 
 </LinearLayout>

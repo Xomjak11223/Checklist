@@ -20,37 +20,18 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.checklist.Database.Note;
+import com.example.checklist.Folder.Folder;
+import com.example.checklist.Folder.FolderView;
+import com.example.checklist.Note.Note;
 import com.example.checklist.Database.TableNotes;
 
 public class MainActivity extends AppCompatActivity {
     LayoutInflater inflater;
-    TableNotes database;
     LinearLayout activityList;
     Button addButton;
     ImageView backButton;
     TextView folderTitle;
     int globalFolderID = -1;
-
-    View.OnTouchListener dragToDelete = new View.OnTouchListener(){
-        float offsetX = 0f;
-
-        @Override
-        public boolean onTouch(View view, MotionEvent motionEvent) {
-
-            switch (motionEvent.getAction()){
-                case MotionEvent.ACTION_DOWN:
-                    offsetX = view.getX() - motionEvent.getRawX();
-                    break;
-                case MotionEvent.ACTION_MOVE:
-                    float newX = motionEvent.getRawX() + offsetX;
-
-                    view.animate().x(newX).setDuration(0).start();
-            }
-
-            return false;
-        }
-    };
 
     View.OnClickListener displayFolderModal = new View.OnClickListener(){
         @Override
@@ -63,7 +44,8 @@ public class MainActivity extends AppCompatActivity {
                         public void onClick(DialogInterface dialog, int id){
                             //TODO Fehlermeldung ausgeben, wenn confirm geklickt wurde, aber kein Text eingegeben wurde
                             String folderName = ((EditText) modal.findViewById(R.id.userInput)).getEditableText().toString();
-                            appendFolder(folderName, database.newFolder(folderName));
+                            Folder folder = new Folder(TableNotes.newFolder(folderName), folderName);
+                            activityList.addView(new FolderView(getApplicationContext(), folder));
                         }
                     })
                     .setNegativeButton("Abort", null);
@@ -86,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
                             String notesTitle = ((EditText) modal.findViewById(R.id.noteTitle)).getEditableText().toString();
                             String notesDescription = ((EditText) modal.findViewById(R.id.noteDesciption)).getEditableText().toString();
 
-                            database.newNote(notesTitle, notesDescription, globalFolderID);
+                            TableNotes.newNote(notesTitle, notesDescription, globalFolderID);
                             appendNote(notesTitle, notesDescription);
                         }
                     })
@@ -98,7 +80,7 @@ public class MainActivity extends AppCompatActivity {
     View.OnClickListener backButtonOnClick = new View.OnClickListener() {
         @Override
         public void onClick(View view) {
-            if(globalFolderID == -1){ return; } //TODO konsolenwarnung ausgeben
+            if(globalFolderID == -1){  return; } //TODO konsolenwarnung ausgeben
 
             activityList.removeAllViews();
             drawAllFolders();
@@ -121,83 +103,57 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        database = new TableNotes(MainActivity.this);
+        new TableNotes(MainActivity.this);
 
         //Initialisiert den geheimen Ordner, wenn er noch nicht erstellt wurde
-        Pair<Integer, String>[] folders = database.getAllFolders();
-        if(folders.length == 0) database.newFolder("Hidden Folder");
+        Folder[] folders = TableNotes.getAllFolders();
+        if(folders.length == 0) TableNotes.newFolder("Hidden Folder");
 
         //Initialiert alle View componenten, welche dynamisch angepasst werden mussen
         inflater = getLayoutInflater();
-        activityList = MainActivity.this.findViewById(R.id.listElements);
-        addButton = MainActivity.this.findViewById(R.id.add);
-        backButton = MainActivity.this.findViewById(R.id.backButton);
-        folderTitle = MainActivity.this.findViewById(R.id.activityTitle);
+        activityList = this.findViewById(R.id.listElements);
+        addButton = this.findViewById(R.id.add);
+        backButton = this.findViewById(R.id.backButton);
+        folderTitle = this.findViewById(R.id.activityTitle);
 
-        //Erstellt alle Ordner aus der Datenbank
         addButton.setOnClickListener(displayFolderModal);
         backButton.setOnClickListener(backButtonOnClick);
         drawAllFolders();
     }
 
-    public void appendFolder(String folderName, int folderID){
-        LinearLayout folderRoot = (LinearLayout) inflater.inflate(R.layout.folder_card, null);
-        ((TextView) folderRoot.findViewById(R.id.folderText)).setText(folderName);
-        folderRoot.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                backButton.setVisibility(View.VISIBLE);
-
-                folderTitle.setText(folderName);
-                folderTitle.setVisibility(View.VISIBLE);
-
-                activityList.removeAllViews();
-                drawAllNotesFromFolder(folderID);
-                globalFolderID = folderID;
-
-                addButton.setOnClickListener(displayNoteModal);
-                addButton.setText("New Note");
-            }
-        });
-
-        folderRoot.setOnTouchListener(dragToDelete);
-
-        activityList.addView(folderRoot);
-    }
-
     public void drawAllFolders(){
-        Pair<Integer, String>[] folders = database.getAllFolders();
+        Folder[] folders = TableNotes.getAllFolders();
 
-        for(int i = 0; i < folders.length; i++) {
-            Pair<Integer, String> folder = folders[i];
-            if (i == 0) {
-                this.findViewById(R.id.hiddenFolder).setOnLongClickListener(new View.OnLongClickListener() {
-                    @Override
-                    public boolean onLongClick(View view) {
-                        backButton.setVisibility(View.VISIBLE);
+        // Initialisiert die onClick funktion für den versteckten Ordner
+        if (folders.length != 0) {
+            this.findViewById(R.id.hiddenFolder).setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View view) {
+                    backButton.setVisibility(View.VISIBLE);
 
-                        folderTitle.setText(folder.second);
-                        folderTitle.setVisibility(View.VISIBLE);
+                    folderTitle.setText(folders[0].name);
+                    folderTitle.setVisibility(View.VISIBLE);
 
-                        activityList.removeAllViews();
-                        drawAllNotesFromFolder(folder.first);
-                        globalFolderID = folder.first;
+                    activityList.removeAllViews();
+                    drawAllNotesFromFolder(folders[0].id);
+                    globalFolderID = folders[0].id;
 
-                        addButton.setOnClickListener(displayNoteModal);
-                        return true;
-                    }
-                });
-                continue;
-            }
+                    addButton.setOnClickListener(displayNoteModal);
+                    return true;
+                }
+            });
+        }
 
-            appendFolder(folder.second, folder.first);
+        // Initialisiert alle sichtbaren Ordner
+        for(int i = 1; i < folders.length; i++) {
+            FolderView folder = new FolderView(this, folders[i]);
+            activityList.addView(folder);
         }
     }
 
     public void appendNote(String noteTitle, String noteDescription){
         LinearLayout noteRoot = (LinearLayout) inflater.inflate(R.layout.note_card, null);
         ((CheckBox) noteRoot.findViewById(R.id.Checkbox)).setText(noteTitle);
-        noteRoot.setOnTouchListener(dragToDelete);
 
         noteRoot.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -211,7 +167,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void drawAllNotesFromFolder(int folderID){
-        Note[] notes = database.getAllNotesInFolder(folderID);
+        Note[] notes = TableNotes.getAllNotesInFolder(folderID);
         for(Note note : notes) appendNote(note.title, note.description);
     }
 }
